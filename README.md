@@ -35,13 +35,71 @@ So I flipped it. Instead of starting from job posts, it starts from **funding pl
 - Clay (headcount, work emails)
 - Apify (founder LinkedIn and X posts)
 
-## Use it yourself
+## Setup
 
-1. Copy `CLAUDE.md` and fill in the `[YOUR ...]` and `YOUR_...` placeholders.
-2. Create a Notion database with the columns listed in `CLAUDE.md`.
-3. Connect Notion and Gmail to Claude. Clay and Apify are optional. Without them, the agent marks those checks "not checked".
-4. Run "test run" first (3 companies, chat only), then "full run".
-5. Change the signals and roles to fit the job you want.
+There's no code to install. The whole agent is the instruction file `CLAUDE.md` plus the tools you connect to Claude.
+
+### 1. Make your copy of the rules
+Copy `CLAUDE.md` and fill in every `[YOUR ...]` and `YOUR_...` placeholder: your name, your email, your proof pieces, and the roles you want. Change the signals if you're targeting a different role (design, engineering, etc.).
+
+### 2. Create the Notion database
+Make a new Notion database called "funded and hiring finder" with these columns:
+
+| Column | Type | Options |
+|---|---|---|
+| Company | Title | |
+| Website | URL | |
+| What they do | Text | |
+| Stage | Select | pre-seed, seed, series a, series b |
+| Amount | Text | |
+| Date raised | Date | |
+| Funding verified | Select | yes, unverified |
+| Funding sources | Text | |
+| Team size | Number | |
+| City | Text | |
+| Region | Select | india, abroad remote |
+| Signals matched | Multi-select | one tag per signal in `CLAUDE.md` |
+| Signal links | Text | |
+| Signal score | Number | out of 10 |
+| Fit score | Number | out of 5 |
+| Open role link | URL | |
+| Founder name | Text | |
+| Founder LinkedIn | URL | |
+| Email | Email | |
+| Timezone | Text | |
+| Why now | Text | |
+| Draft message | Text | |
+| Channel | Select | application, email, linkedin dm, x dm |
+| Status | Select | not sent, sent, replied, no reply |
+| Found on | Date | |
+| Fit | Select | unsure, good, bad |
+| Fit reason | Text | |
+
+Copy the database's data source ID into `CLAUDE.md` in place of `YOUR_FINDER_DATA_SOURCE_ID`. If you already log your outreach in another Notion database, put its ID in place of `YOUR_OUTREACH_LOG_DATA_SOURCE_ID` so the agent never repeats a company. If you don't have one, delete that line.
+
+### 3. Connect your tools in Claude
+In Claude, go to Settings, then Connectors, and connect:
+- **Notion** (required)
+- **Gmail** (required, for the daily email)
+- **Clay** (optional: headcount and founder emails)
+- **Apify** (optional: founder posts). Add a custom connector from mcp.apify.com with `harvestapi/linkedin-post-search` and `scraper_one/x-profile-posts-scraper`.
+
+Without Clay or Apify, the agent marks those checks "not checked" and keeps going.
+
+### 4. Test it
+Paste `CLAUDE.md` into a Claude chat (or keep it in a Claude Code project folder) and say `do a test run`. It finds 3 companies and shows them in chat, without emailing or writing to Notion. Fix anything that looks off, then say `do a full run`.
+
+### 5. Make it run every day
+Ask Claude: "create a scheduled task that runs every day at 8 am in my time zone, with this prompt", and paste in your filled-in `CLAUDE.md` with this line at the top:
+
+> This is a scheduled daily full run. Nobody is watching, so don't ask questions. Put any problems in the email.
+
+It runs in the cloud, so your laptop can be off.
+
+### 6. Teach it
+- When you message a company, set **Status** to sent. When they reply, set it to replied.
+- If a company is a bad fit, set **Fit** to bad and write a short reason. The next run skips similar companies.
+- Every Sunday it tells you which signals got replies.
 
 Never commit API tokens. `.claude.json` and `.env` are in `.gitignore`.
 
